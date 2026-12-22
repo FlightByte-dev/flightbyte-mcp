@@ -15,6 +15,8 @@
   from Claude, Cursor, VS Code or any MCP client.
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-flightbyte-dev-flightbyte-mcp-fbc1234a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-flightbyte-dev-flightbyte-mcp-fbc1234a)
+
 <p align="center">
   <a href="https://www.npmjs.com/package/@flightbyte/mcp"><img src="https://img.shields.io/npm/v/@flightbyte/mcp?style=flat-square&color=EF6A1A&label=npm" alt="npm version"></a>
   <a href="https://mcp.flightbyte.dev/healthz"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmcp.flightbyte.dev%2Fhealthz&style=flat-square&label=hosted&up_message=online&up_color=EF6A1A" alt="Hosted server status"></a>
