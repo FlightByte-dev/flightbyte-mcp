@@ -149,7 +149,22 @@ describe('API error envelope → isError result', () => {
     const out = text(await mcp.call('get_flight', { ...flight, origin: 'LHR' }));
     expect(out).toContain('Available: SAW-AMS, ISL-JFK');
     expect(out).toContain('local departure date at the origin');
-    expect(out).toContain('90 days ahead');
+    expect(out).toContain('up to 180 days depending on the plan');
+  });
+
+  it('400 too_far_ahead: name the day it opens instead of retrying', async () => {
+    mock.on('POST', '/v1/subscriptions', {
+      status: 400,
+      body: {
+        ...envelope(400, 'BadRequestException', 'This plan watches flights up to 30 days ahead; 2026-12-20 is 63 days out.'),
+        code: 'too_far_ahead',
+        maxDaysAhead: 30,
+        opensOn: '2026-11-20',
+      },
+    });
+    const out = text(await mcp.call('create_subscription', newSubscription));
+    expect(out).toContain('further ahead than this plan can watch (30 days)');
+    expect(out).toContain('accepted from 2026-11-20');
   });
 
   it('409: find the existing subscription instead of creating another', async () => {
