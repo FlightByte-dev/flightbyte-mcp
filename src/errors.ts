@@ -11,6 +11,9 @@ export interface ErrorEnvelope {
   requestId?: string;
   path?: string;
   legs?: Leg[];
+  /** On `too_far_ahead`: the plan's reach in days, and the first day the same request is accepted. */
+  maxDaysAhead?: number;
+  opensOn?: string;
   window?: string;
   retryAfterSeconds?: number;
   limit?: number;
@@ -95,6 +98,14 @@ function guidance(status: number, env: ErrorEnvelope, headers: Headers, ctx: Err
           `\`${tool}\` again with \`origin\` (add \`destination\` if two legs leave the same airport), or with \`flightId\` from the list below.`
         );
       }
+      if (env.code === 'too_far_ahead') {
+        const reach = env.maxDaysAhead !== undefined ? ` (${env.maxDaysAhead} days)` : '';
+        const opens = env.opensOn ? `the same request is accepted from ${env.opensOn}` : 'the same request is accepted closer to the flight';
+        return (
+          `The date is further ahead than this plan can watch${reach}, so no subscription was created. Do not retry now: ${opens}. ` +
+          `Tell the user that day; the message names any plan that reaches further, and plans are changed at ${PLAN_URL}.`
+        );
+      }
       return 'The request failed validation. Fix the arguments named in the message and try again; repeating it unchanged gets the same answer.';
     case 401:
       return (
@@ -143,7 +154,7 @@ function guidance(status: number, env: ErrorEnvelope, headers: Headers, ctx: Err
       return (
         'No such flight, or no leg matching the selector. If you passed origin, destination or flightId, the message names the legs that exist: retry with one of them. ' +
         'Otherwise check carrier, flightNumber and date (the local departure date at the origin, YYYY-MM-DD). ' +
-        'Live records cover a few days back to about two days ahead; a subscription can still be created up to 90 days ahead and waits as `pending`.'
+        'Live records cover a few days back to about two days ahead; a subscription can still be created further ahead, up to 180 days depending on the plan, and waits as `pending`.'
       );
     case 409:
       return (
